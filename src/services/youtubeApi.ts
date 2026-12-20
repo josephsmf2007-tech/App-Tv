@@ -74,10 +74,29 @@ export interface YouTubeOEmbedInfo {
 }
 
 /**
- * Obtiene título, autor y carátula reales desde el endpoint oEmbed público de YouTube.
- * Si hay restricciones de red o CORS, devuelve null sin inventar datos.
+ * Obtiene título, autor y carátula reales usando el proxy local del servidor
+ * (/api/youtube/oembed) y, si no está disponible, el endpoint oEmbed público.
+ * Nunca inventa datos si la red falla.
  */
 export async function fetchYouTubeOEmbed(videoId: string): Promise<YouTubeOEmbedInfo | null> {
+  if (!YOUTUBE_ID_REGEX.test(videoId)) return null;
+
+  try {
+    const proxyRes = await fetch(`/api/youtube/oembed?videoId=${encodeURIComponent(videoId)}`);
+    if (proxyRes.ok) {
+      const data = (await proxyRes.json()) as Partial<YouTubeOEmbedInfo>;
+      if (data.title) {
+        return {
+          title: data.title,
+          author_name: data.author_name || 'Canal de YouTube',
+          thumbnail_url: data.thumbnail_url || getYouTubeThumbnailUrl(videoId),
+        };
+      }
+    }
+  } catch {
+    // Fallback to direct oEmbed
+  }
+
   try {
     const watchUrl = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
     const endpoint = `https://www.youtube.com/oembed?url=${encodeURIComponent(watchUrl)}&format=json`;
@@ -136,6 +155,7 @@ export interface YTNamespace {
     options: {
       width?: string | number;
       height?: string | number;
+      host?: string;
       videoId?: string;
       playerVars?: Record<string, string | number>;
       events?: {

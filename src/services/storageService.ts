@@ -6,7 +6,9 @@ const STORAGE_KEYS = {
   recent: 'sonora_tv_recent_v1',
   playlists: 'sonora_tv_playlists_v1',
   settings: 'sonora_tv_settings_v1',
-  linkedTracks: 'sonora_tv_linked_tracks_v1',
+  linkedTracks: 'sonora_tv_linked_tracks_v4',
+  linkedVideos: 'sonora_tv_linked_videos_v1',
+  savedTracks: 'sonora_tv_saved_tracks_v1',
 } as const;
 
 function readJson<T>(key: string, fallback: T): T {
@@ -66,5 +68,19 @@ export const storageService = {
   },
   saveLinkedVideoMap(map: Record<string, string>): void {
     writeJson(STORAGE_KEYS.linkedTracks, map);
+  },
+
+  getLinkedOfficialVideoMap(): Record<string, string | null> {
+    return readJson<Record<string, string | null>>(STORAGE_KEYS.linkedVideos, {});
+  },
+  saveLinkedOfficialVideoMap(map: Record<string, string | null>): void {
+    writeJson(STORAGE_KEYS.linkedVideos, map);
+  },
+
+  getSavedTracks(): Record<string, Track> {
+    return readJson<Record<string, Track>>(STORAGE_KEYS.savedTracks, {});
+  },
+  saveSavedTracks(tracks: Record<string, Track>): void {
+    writeJson(STORAGE_KEYS.savedTracks, tracks);
   },
 };

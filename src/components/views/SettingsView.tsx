@@ -104,17 +104,17 @@ export function SettingsView({
         </div>
       </section>
 
-      {/* Architecture Readiness */}
+      {/* Reproducción y búsqueda */}
       <section className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <div className="rounded-2xl bg-[#111115] p-6">
           <div className="flex items-center gap-3">
             <SlidersHorizontal className="h-5 w-5 text-[#e50914]" />
             <h2 className="font-display text-lg font-semibold text-white">
-              Motor YouTube IFrame
+              Reproductor dual Audio y Video
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-            El reproductor utiliza directamente la API oficial YouTube IFrame Player API. No reproduce archivos MP3 ficticios ni simula tiempos de progreso.
+            Alterna al instante entre la versión de audio de estudio y el video oficial de cada canción con transición suave y sincronizada.
           </p>
         </div>
 
@@ -122,11 +122,11 @@ export function SettingsView({
           <div className="flex items-center gap-3">
             <Monitor className="h-5 w-5 text-[#e50914]" />
             <h2 className="font-display text-lg font-semibold text-white">
-              Siguiente fase prevista
+              Búsqueda completa en vivo
             </h2>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-            El servicio de búsqueda está desacoplado para conectar búsqueda real mediante YouTube Data API v3 en el siguiente paso sin modificar la interfaz.
+            Explora canciones, álbumes, EPs, singles, artistas con el mismo nombre o variantes y videos oficiales con respaldo automático para mantener la reproducción activa.
           </p>
         </div>
       </section>

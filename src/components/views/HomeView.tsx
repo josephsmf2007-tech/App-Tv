@@ -89,7 +89,7 @@ export function HomeView({
             Canciones recomendadas
           </h2>
           <p className="text-sm text-zinc-400">
-            Selecciona una tarjeta para vincular o reproducir desde YouTube
+            Selecciona una canción para reproducir al instante
           </p>
         </div>
 
@@ -131,7 +131,7 @@ export function HomeView({
                   </p>
                   <p className="mt-1.5 flex items-center gap-1.5 text-xs text-zinc-500">
                     <span className={track.youtubeVideoId ? 'text-red-400' : ''}>
-                      {track.youtubeVideoId ? 'YouTube listo' : 'Sin vincular'}
+                      {track.youtubeVideoId ? 'Listo' : 'Disponible'}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className="truncate">{track.genre}</span>
@@ -140,13 +140,14 @@ export function HomeView({
                 <div className="mt-1.5 flex items-center justify-end px-1">
                   <button
                     type="button"
+                    data-tv-item="true"
                     onClick={() => onToggleFavorite(track)}
                     aria-label={
                       isFav
                         ? `Quitar ${track.title} de favoritos`
                         : `Guardar ${track.title} en favoritos`
                     }
-                    className="flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/[0.08] hover:text-white"
+                    className="tv-focusable tv-focusable-btn flex h-7 w-7 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-white/[0.08] hover:text-white"
                   >
                     <Heart
                       className={`h-3.5 w-3.5 ${
@@ -298,7 +299,7 @@ export function HomeView({
                     {track.artist}
                   </p>
                   <p className="mt-1 text-xs text-zinc-500">
-                    {track.youtubeVideoId ? 'YouTube IFrame' : 'Catálogo'}
+                    {track.releaseType === 'Video' ? 'Video oficial' : 'Audio · YouTube'}
                   </p>
                 </div>
               </button>

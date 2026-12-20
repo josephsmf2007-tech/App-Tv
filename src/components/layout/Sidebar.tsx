@@ -5,12 +5,16 @@ import {
   Search,
   Settings,
 } from 'lucide-react';
-import { NavSection } from '../../types/music';
+import { NavSection, Track } from '../../types/music';
+import { CoverArt } from '../ui/CoverArt';
 
 interface SidebarProps {
   activeSection: NavSection;
   onNavigate: (section: NavSection) => void;
   favoritesCount: number;
+  currentTrack: Track | null;
+  isPlaying: boolean;
+  onOpenNowPlaying: () => void;
 }
 
 const NAV_ITEMS: { id: NavSection; label: string; icon: typeof Home }[] = [
@@ -25,6 +29,9 @@ export function Sidebar({
   activeSection,
   onNavigate,
   favoritesCount,
+  currentTrack,
+  isPlaying,
+  onOpenNowPlaying,
 }: SidebarProps) {
   return (
     <aside
@@ -93,8 +100,34 @@ export function Sidebar({
         })}
       </nav>
 
+      {/* Compact Re-entry to Full-Screen Player when a track is loaded */}
+      {currentTrack && (
+        <button
+          type="button"
+          data-tv-item="true"
+          onClick={onOpenNowPlaying}
+          className="tv-focusable tv-focusable-btn mb-4 flex items-center gap-3 rounded-xl bg-white/[0.07] p-2.5 text-left transition-colors hover:bg-white/[0.12]"
+        >
+          <CoverArt
+            src={currentTrack.coverUrl}
+            alt={currentTrack.title}
+            monogram={currentTrack.coverMonogram}
+            accent={currentTrack.coverAccent}
+            className="h-11 w-11 shrink-0 rounded-lg"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-display text-sm font-semibold text-white">
+              {currentTrack.title}
+            </p>
+            <p className="truncate text-xs text-zinc-400">
+              {isPlaying ? 'Reproduciendo' : 'En pausa'} · Abrir
+            </p>
+          </div>
+        </button>
+      )}
+
       {/* Quiet Remote Legend */}
-      <div className="mt-6 border-t border-white/[0.07] px-2 pt-5 text-xs leading-relaxed text-zinc-500">
+      <div className="border-t border-white/[0.07] px-2 pt-5 text-xs leading-relaxed text-zinc-500">
         <p className="text-zinc-400">Control remoto</p>
         <p className="mt-1">Flechas · OK · Atrás · Reproducir</p>
       </div>

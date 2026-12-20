@@ -36,16 +36,24 @@ export function YouTubeModal({
     const meta = await fetchYouTubeOEmbed(videoId);
     setLoading(false);
 
+    // Keep official square album cover, title, and artist when linking a real catalog song
+    const hasOfficialCover = Boolean(targetTrack?.coverUrl && !targetTrack.coverUrl.includes('ytimg.com'));
+
     const newTrack: Track = {
       id: targetTrack ? targetTrack.id : `yt-${videoId}`,
-      title: meta?.title || targetTrack?.title || `Video de YouTube (${videoId})`,
-      artist: meta?.author_name || targetTrack?.artist || 'YouTube',
-      album: targetTrack?.album || 'YouTube IFrame',
-      durationSec: null,
-      durationLabel: 'Según reproductor',
-      coverUrl: meta?.thumbnail_url || getYouTubeThumbnailUrl(videoId),
-      coverAccent: '#e50914',
-      coverMonogram: 'YT',
+      title: targetTrack?.title || meta?.title || `Video de YouTube (${videoId})`,
+      artist: targetTrack?.artist || meta?.author_name || 'YouTube',
+      album: targetTrack?.album || 'YouTube Video',
+      collectionId: targetTrack?.collectionId,
+      releaseType: targetTrack?.releaseType || 'Video',
+      year: targetTrack?.year,
+      durationSec: targetTrack?.durationSec ?? null,
+      durationLabel: targetTrack?.durationLabel || 'Según reproductor',
+      coverUrl: hasOfficialCover
+        ? targetTrack?.coverUrl
+        : meta?.thumbnail_url || getYouTubeThumbnailUrl(videoId),
+      coverAccent: targetTrack?.coverAccent || '#e50914',
+      coverMonogram: targetTrack?.coverMonogram || 'YT',
       genre: targetTrack?.genre || 'YouTube',
       source: 'youtube',
       youtubeVideoId: videoId,
@@ -53,7 +61,7 @@ export function YouTubeModal({
       addedAt: Date.now(),
     };
 
-    onLoadYouTubeTrack(newTrack, targetTrack?.source === 'catalog' ? targetTrack.id : undefined);
+    onLoadYouTubeTrack(newTrack, targetTrack?.id);
     onClose();
   };
 
@@ -72,10 +80,12 @@ export function YouTubeModal({
               id="yt-modal-title"
               className="font-display text-2xl font-semibold text-white"
             >
-              {targetTrack ? 'Vincular video de YouTube' : 'Reproducir desde YouTube'}
+              {targetTrack ? 'Vincular audio de YouTube' : 'Reproducir desde YouTube'}
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">
-              Pega un enlace o identificador real de YouTube para cargarlo directamente con YouTube IFrame Player API.
+              {targetTrack
+                ? 'Pega el enlace o ID de YouTube para esta canción. Conservaremos su portada oficial de álbum/single en SONORA TV.'
+                : 'Pega un enlace o identificador real de YouTube para cargarlo directamente con YouTube IFrame Player API.'}
             </p>
           </div>
           <button
@@ -96,13 +106,14 @@ export function YouTubeModal({
               alt={targetTrack.title}
               monogram={targetTrack.coverMonogram}
               accent={targetTrack.coverAccent}
-              className="h-14 w-14 shrink-0"
+              className="h-16 w-16 shrink-0 rounded-xl"
             />
             <div className="min-w-0">
-              <p className="truncate font-medium text-white">{targetTrack.title}</p>
+              <p className="truncate font-semibold text-white">{targetTrack.title}</p>
               <p className="mt-0.5 truncate text-xs text-zinc-400">
                 {targetTrack.artist}
                 {targetTrack.album ? ` · ${targetTrack.album}` : ''}
+                {targetTrack.releaseType ? ` · ${targetTrack.releaseType}` : ''}
               </p>
             </div>
           </div>

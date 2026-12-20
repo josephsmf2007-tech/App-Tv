@@ -1,6 +1,7 @@
 import {
   AlertCircle,
   Heart,
+  ListPlus,
   Loader2,
   Maximize2,
   Minimize2,
@@ -29,7 +30,9 @@ interface PlayerBarProps {
   onToggleMute: () => void;
   onVolumeChange: (volume: number) => void;
   onToggleFavorite: () => void;
+  onAddToPlaylist: () => void;
   onToggleVideo: () => void;
+  onOpenNowPlaying: () => void;
   onOpenLinkPrompt: () => void;
 }
 
@@ -68,7 +71,9 @@ export function PlayerBar({
   onToggleMute,
   onVolumeChange,
   onToggleFavorite,
+  onAddToPlaylist,
   onToggleVideo,
+  onOpenNowPlaying,
   onOpenLinkPrompt,
 }: PlayerBarProps) {
   const hasRealVideo = Boolean(currentTrack?.youtubeVideoId);
@@ -116,46 +121,66 @@ export function PlayerBar({
       </div>
 
       <div className="grid grid-cols-1 items-center gap-4 md:grid-cols-[minmax(0,1.2fr)_auto_minmax(0,1fr)]">
-        {/* Track metadata */}
-        <div className="flex min-w-0 items-center gap-4">
-          <CoverArt
-            src={currentTrack?.coverUrl}
-            alt={currentTrack?.title || 'Sin pista activa'}
-            monogram={currentTrack?.coverMonogram || 'ST'}
-            accent={currentTrack?.coverAccent || '#27272a'}
-            className="h-14 w-14 shrink-0"
-            showFallbackIcon={!currentTrack}
-          />
-          <div className="min-w-0">
-            <p className="truncate font-display text-base font-semibold text-white">
-              {currentTrack ? currentTrack.title : 'Sin reproducción activa'}
-            </p>
-            <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-400">
-              <span className="truncate">
-                {currentTrack ? currentTrack.artist : 'SONORA TV'}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span
-                className={`truncate ${
-                  snapshot.status === 'error' ? 'text-red-400' : 'text-zinc-400'
-                }`}
-              >
-                {statusLabel}
-              </span>
+        {/* Track metadata (clickable to open full-screen Now Playing) */}
+        <div className="flex min-w-0 items-center gap-3">
+          <button
+            type="button"
+            data-tv-item="true"
+            disabled={!currentTrack}
+            onClick={onOpenNowPlaying}
+            aria-label="Abrir reproductor a pantalla completa"
+            className="tv-focusable flex min-w-0 flex-1 items-center gap-4 rounded-xl p-1 text-left transition-colors hover:bg-white/[0.05] disabled:pointer-events-none"
+          >
+            <CoverArt
+              src={currentTrack?.coverUrl}
+              alt={currentTrack?.title || 'Sin pista activa'}
+              monogram={currentTrack?.coverMonogram || 'ST'}
+              accent={currentTrack?.coverAccent || '#27272a'}
+              className="h-14 w-14 shrink-0"
+              showFallbackIcon={!currentTrack}
+            />
+            <div className="min-w-0">
+              <p className="truncate font-display text-base font-semibold text-white">
+                {currentTrack ? currentTrack.title : 'Sin reproducción activa'}
+              </p>
+              <div className="mt-0.5 flex items-center gap-2 text-xs text-zinc-400">
+                <span className="truncate">
+                  {currentTrack ? currentTrack.artist : 'SONORA TV'}
+                </span>
+                <span aria-hidden="true">·</span>
+                <span
+                  className={`truncate ${
+                    snapshot.status === 'error' ? 'text-red-400' : 'text-zinc-400'
+                  }`}
+                >
+                  {statusLabel}
+                </span>
+              </div>
             </div>
-          </div>
+          </button>
           {currentTrack && (
-            <button
-              type="button"
-              data-tv-item="true"
-              onClick={onToggleFavorite}
-              aria-label={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-              className="tv-focusable tv-focusable-btn ml-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-zinc-400 hover:bg-white/[0.08] hover:text-white"
-            >
-              <Heart
-                className={`h-5 w-5 ${isFavorite ? 'fill-[#e50914] text-[#e50914]' : ''}`}
-              />
-            </button>
+            <div className="ml-1 flex shrink-0 items-center gap-1">
+              <button
+                type="button"
+                data-tv-item="true"
+                onClick={onAddToPlaylist}
+                aria-label="Añadir a una lista"
+                className="tv-focusable tv-focusable-btn flex h-10 w-10 items-center justify-center rounded-full text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+              >
+                <ListPlus className="h-5 w-5" />
+              </button>
+              <button
+                type="button"
+                data-tv-item="true"
+                onClick={onToggleFavorite}
+                aria-label={isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+                className="tv-focusable tv-focusable-btn flex h-10 w-10 items-center justify-center rounded-full text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+              >
+                <Heart
+                  className={`h-5 w-5 ${isFavorite ? 'fill-[#e50914] text-[#e50914]' : ''}`}
+                />
+              </button>
+            </div>
           )}
         </div>
 
@@ -231,14 +256,26 @@ export function PlayerBar({
             onClick={onToggleVideo}
             disabled={!hasRealVideo}
             aria-label={isVideoVisible ? 'Ocultar video de YouTube' : 'Mostrar video de YouTube'}
-            className="tv-focusable tv-focusable-btn flex h-10 items-center gap-2 rounded-lg px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0"
+            className="tv-focusable tv-focusable-btn hidden h-10 items-center gap-2 rounded-lg px-3 text-xs font-medium text-zinc-300 hover:bg-white/[0.08] hover:text-white disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0 sm:flex"
           >
             {isVideoVisible ? (
               <Minimize2 className="h-4 w-4" />
             ) : (
               <Maximize2 className="h-4 w-4" />
             )}
-            <span>{isVideoVisible ? 'Ocultar video' : 'Ver video'}</span>
+            <span>{isVideoVisible ? 'Ocultar' : 'Mini video'}</span>
+          </button>
+
+          <button
+            type="button"
+            data-tv-item="true"
+            onClick={onOpenNowPlaying}
+            disabled={!currentTrack}
+            aria-label="Pantalla completa"
+            className="tv-focusable tv-focusable-btn flex h-10 items-center gap-2 rounded-lg bg-white/[0.08] px-3 text-xs font-medium text-white hover:bg-white/[0.16] disabled:cursor-not-allowed disabled:opacity-35 whitespace-nowrap shrink-0"
+          >
+            <Maximize2 className="h-4 w-4" />
+            <span>Reproductor</span>
           </button>
 
           <button
