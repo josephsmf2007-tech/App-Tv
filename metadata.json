@@ -1,0 +1,6 @@
+{
+  "name": "SONORA TV",
+  "description": "Reproductor musical de interfaz oscura para Android TV y TV Box onn. 4K con integración real para YouTube IFrame Player API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

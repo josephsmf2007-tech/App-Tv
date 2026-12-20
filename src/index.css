@@ -1,0 +1,119 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg-canvas: #070709;
+  --bg-surface: #111115;
+  --bg-elevated: #18181e;
+  --bg-sidebar: #0b0b0e;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent-red: #e50914;
+  --accent-red-glow: rgba(229, 9, 20, 0.55);
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: "Manrope", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: "Outfit", "Manrope", system-ui, sans-serif;
+}
+
+.font-mono-time {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* TV D-pad luminous focus treatment */
+.tv-focusable {
+  outline: none;
+  position: relative;
+  transition:
+    transform 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 160ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tv-focusable:focus-visible,
+.tv-focusable[data-tv-focused="true"] {
+  outline: none;
+  box-shadow:
+    0 0 0 2.5px #ffffff,
+    0 0 0 5px var(--accent-red),
+    0 0 24px 2px var(--accent-red-glow);
+  z-index: 20;
+}
+
+.tv-focusable-card:focus-visible,
+.tv-focusable-card[data-tv-focused="true"] {
+  transform: scale(1.035);
+}
+
+.tv-focusable-nav:focus-visible,
+.tv-focusable-nav[data-tv-focused="true"] {
+  transform: translateX(4px);
+}
+
+.tv-focusable-btn:focus-visible,
+.tv-focusable-btn[data-tv-focused="true"] {
+  transform: scale(1.05);
+}
+
+/* Subtle horizontal & vertical scrollbars for 10-foot UI */
+.tv-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.tv-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.tv-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 9999px;
+}
+
+.tv-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.tv-scroll-none::-webkit-scrollbar {
+  display: none;
+}
+.tv-scroll-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area margin option for Android TV overscan */
+.tv-safe-frame {
+  padding: 0;
+}
+.tv-safe-frame[data-overscan="true"] {
+  padding: 24px 36px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-focusable,
+  .tv-focusable-card:focus-visible,
+  .tv-focusable-card[data-tv-focused="true"],
+  .tv-focusable-nav:focus-visible,
+  .tv-focusable-nav[data-tv-focused="true"],
+  .tv-focusable-btn:focus-visible,
+  .tv-focusable-btn[data-tv-focused="true"] {
+    transition: none;
+    transform: none;
+  }
+}
